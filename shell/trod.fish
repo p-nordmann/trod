@@ -66,7 +66,8 @@ function __trod_after --on-event fish_postexec
     if set -q __trod_channel
         set -e __trod_in_step
         commandline -r ' trod'
-        commandline -f execute
+        # fish 4 ignores an execute queued alone from fish_postexec.
+        commandline -f repaint execute
     else if set -q __trod_cursor
         commandline -r -- "$__trod_line"
         commandline -C $__trod_cursor
