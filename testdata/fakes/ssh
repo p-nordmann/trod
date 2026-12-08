@@ -1,0 +1,5 @@
+#!/bin/bash
+echo "ssh $*" >> "${FAKE_STATE:?}/calls"
+echo "fake ssh connected to $1"
+read -r -p "remote$ " line
+echo "remote got: $line"

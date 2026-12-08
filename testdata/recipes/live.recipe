@@ -1,0 +1,11 @@
+@recipe live_shell "Respect the live shell"
+@about Test recipe: change directory, export a variable, then look at the shell quietly.
+
+mkdir -p "$TEST_ROOT/dir with spaces"
+cd "$TEST_ROOT/dir with spaces"
+export LIVE_EXPORTED="set by the step"
+
+@let ready = input("Change LIVE_LOCAL by hand, then come back and type ok.")
+@let seen = shell.query('printf "%s|%s" "$PWD" "$LIVE_EXPORTED"').stdout
+@let local = shell.get("LIVE_LOCAL")
+@let done = input("Quiet query saw " + seen + " and LIVE_LOCAL=" + str(local))

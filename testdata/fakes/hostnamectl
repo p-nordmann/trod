@@ -1,0 +1,9 @@
+#!/bin/bash
+echo "hostnamectl $*" >> "${FAKE_STATE:?}/calls"
+cat <<'TABLE'
+ Static hostname: framework
+       Icon name: computer-laptop
+         Chassis: laptop 💻
+  Hardware Model: Laptop 13 (AMD Ryzen 7040Series)
+Firmware Version: 03.05
+TABLE

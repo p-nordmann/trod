@@ -1,0 +1,2 @@
+#!/bin/bash
+echo "fprintd-list $*" >> "${FAKE_STATE:?}/calls"

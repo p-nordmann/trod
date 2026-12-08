@@ -1,0 +1,8 @@
+#!/bin/sh
+eval "address=\${$#}"
+echo "PING $address ($address) 56(84) bytes of data."
+for seq in 1 2 3; do
+  sleep 0.3
+  echo "64 bytes from $address: icmp_seq=$seq ttl=64 time=0.$((seq + 3))12 ms"
+done
+printf '\n--- %s ping statistics ---\n3 packets transmitted, 3 received, 0%% packet loss, time 2003ms\n' "$address"

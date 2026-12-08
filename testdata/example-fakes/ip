@@ -1,0 +1,14 @@
+#!/bin/sh
+case "$*" in
+"-br link")
+  cat <<'END'
+lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>
+enp3s0           DOWN           c8:7f:54:1a:2b:3c <NO-CARRIER,BROADCAST,MULTICAST,UP>
+wlp2s0           UP             f4:26:79:a0:b1:c2 <BROADCAST,MULTICAST,UP,LOWER_UP>
+enx00e04c68a1b2  UP             00:e0:4c:68:a1:b2 <BROADCAST,MULTICAST,UP,LOWER_UP>
+END
+  ;;
+"neigh show 192.168.1.64") echo "192.168.1.64 dev enx00e04c68a1b2 lladdr 4c:bd:8f:12:34:56 REACHABLE" ;;
+"neigh show "*) ;;
+*) echo "ip (fake): unexpected arguments: $*" >&2; exit 1 ;;
+esac

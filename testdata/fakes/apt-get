@@ -1,0 +1,6 @@
+#!/bin/bash
+echo "apt-get $*" >> "${FAKE_STATE:?}/calls"
+for package in "${@:3}"; do
+  echo "Setting up $package ..."
+  touch "$FAKE_STATE/package-$package"
+done

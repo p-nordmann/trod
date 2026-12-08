@@ -1,0 +1,50 @@
+#!/bin/sh
+case "$*" in
+"config get-contexts")
+  cat <<'END'
+CURRENT   NAME        CLUSTER     AUTHINFO   NAMESPACE
+*         staging     staging     oncall     default
+          prod-eu-1   prod-eu-1   oncall     default
+          prod-us-1   prod-us-1   oncall     default
+          dev         dev         me         default
+END
+  ;;
+*"--field-selector"*) printf payments ;;
+*"get pods --all-namespaces")
+  cat <<'END'
+NAMESPACE     NAME                               READY   STATUS             RESTARTS        AGE
+checkout      checkout-web-5f7c9d8b6d-4hj2k      1/1     Running            0               3d
+checkout      checkout-worker-77b9c4f8d9-pq8zt   1/1     Running            1 (2d ago)      3d
+kube-system   coredns-5d78c9869d-x7w2m           1/1     Running            0               21d
+payments      payments-api-6c8d7f9b5-r2kxq       0/1     CrashLoopBackOff   14 (38s ago)    47m
+payments      payments-worker-84f6d5c7b8-m9nlt   1/1     Running            0               47m
+END
+  ;;
+*" logs "*)
+  cat <<'END'
+2026-12-08T09:41:02Z INFO  starting payments-api version=3.14.2
+2026-12-08T09:41:02Z INFO  loading configuration from /etc/payments/config.yaml
+2026-12-08T09:41:03Z INFO  connecting to database host=payments-db.payments.svc port=5432
+2026-12-08T09:41:08Z ERROR database connection failed: timeout after 5s
+2026-12-08T09:41:08Z FATAL cannot start without a database, exiting
+END
+  ;;
+*" describe pod "*)
+  cat <<'END'
+Events:
+  Type     Reason     Age                  From     Message
+  ----     ------     ----                 ----     -------
+  Normal   Pulled     4m (x14 over 47m)    kubelet  Container image "registry.example.com/payments-api:3.14.2" already present
+  Normal   Started    4m (x14 over 47m)    kubelet  Started container api
+  Warning  BackOff    38s (x201 over 46m)  kubelet  Back-off restarting failed container api
+END
+  ;;
+*" get pods")
+  cat <<'END'
+NAME                               READY   STATUS             RESTARTS       AGE
+payments-api-6c8d7f9b5-r2kxq       0/1     CrashLoopBackOff   14 (38s ago)   47m
+payments-worker-84f6d5c7b8-m9nlt   1/1     Running            0              47m
+END
+  ;;
+*) echo "kubectl (fake): $*" >&2; exit 1 ;;
+esac

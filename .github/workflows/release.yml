@@ -1,0 +1,27 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Install the shells and tmux
+        run: sudo apt-get update && sudo apt-get install -y tmux zsh fish
+      - run: go test ./...
+      - name: Check that the tag is the version in main.go
+        run: test "$(go run . version)" = "trod ${GITHUB_REF_NAME#v}"
+      - run: sh build-release.sh dist
+      - name: Publish the release
+        run: gh release create "$GITHUB_REF_NAME" dist/* --title "trod $GITHUB_REF_NAME" --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}

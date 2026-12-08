@@ -1,0 +1,11 @@
+#!/bin/sh
+# Stands in for sudo. It runs only the made-up commands next to it, never a
+# real command.
+here=$(dirname "$0")
+command=$1
+shift
+if [ ! -f "$here/$command" ]; then
+  echo "sudo (fake): there is no made-up $command" >&2
+  exit 1
+fi
+exec "$here/$command" "$@"

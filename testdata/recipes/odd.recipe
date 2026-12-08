@@ -1,0 +1,13 @@
+@recipe odd_output "Pick from odd output"
+@about Test recipe: escape codes and a background job.
+@shell bash
+
+printf 'eth0\033(B\033[m up\n\033]0;title\033\\wlan0 down\n'
+sleep 20 &
+@ask iface "Which interface?" expect=word
+
+echo second-output
+@ask again "Seen the second output?"
+
+@let title = "\x1b]0;from a value\x07"
+test -n "$title"

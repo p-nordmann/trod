@@ -1,0 +1,74 @@
+@recipe trod_new_recipe "Write a new recipe"
+@about Start a recipe from a short example, open it in your editor, then check it.
+
+@let folder = recipe_folder()
+@let topic = input("Which topic is it about? It names the file, as in vpn.recipe.", expect = "word")
+@let title = input("What does it do? For example: Connect to the VPN", expect = "text")
+@let text = new_recipe_text(title)
+
+mkdir -p "$folder"
+printf '%s' "$text" >> "$folder/$topic.recipe"
+
+@call edit_until_valid(folder + "/" + topic + ".recipe")
+
+
+@recipe trod_edit_recipe "Edit a recipe"
+@about Open a recipe file in your editor, then check it.
+
+@let folder = recipe_folder()
+@let file = input("Which file?", pick_from = recipe_files(folder), expect = "word")
+@call edit_until_valid(folder + "/" + file)
+
+
+@recipe trod_usb_key "Put trod on a USB key"
+@about Download the latest trod for Linux and Mac onto a USB key, with your recipes, to install it on other computers. Needs curl.
+
+@let releases = release_url()
+@let recipes = recipe_folder()
+
+# Plug in the USB key. Its folder is listed if it is mounted.
+@let key = input("Which folder is the USB key?", pick_from = mounted_drives(), expect = "path")
+
+mkdir -p "$key/trod/recipes"
+sh -c 'for file in trod.sh trod-linux-amd64 trod-linux-arm64 trod-darwin-arm64 recipes.tar.gz; do curl -fsSL "$1/$file" -o "$2/$file" || exit; done' sh "$releases" "$key/trod"
+
+tar xzf "$key/trod/recipes.tar.gz" -C "$key/trod/recipes" && rm "$key/trod/recipes.tar.gz"
+cp -R "$recipes/." "$key/trod/recipes/"
+
+echo "On another computer, run: sh $key/trod/trod.sh"
+
+
+@recipe trod_upgrade "Upgrade trod"
+@about Download the latest release of trod and install it. Needs curl.
+
+@let releases = release_url()
+
+sh -c 'script=$(curl -fsSL "$1/trod.sh") && printf "%s\n" "$script" | sh' sh "$releases"
+
+
+@recipe trod_import_recipes "Import recipes"
+@about Copy recipes from a folder, such as one on a USB key, or from a git repository.
+
+@let folder = recipe_folder()
+
+# Folders with recipes on USB keys are listed. You can also type a folder, or the URL of a git repository.
+@let where = input("Where are the recipes?", pick_from = recipes_on_drives(), expect = "path")
+@let source = find_recipes(where)
+@call import_recipes(source, folder)
+
+trod check
+
+
+@recipe trod_configure "Configure trod"
+@about Open trod's settings in your editor, then check them: the mouse, recipe folders and sources.
+
+@let file = start_config_file()
+@call edit_until_valid(file)
+
+
+@recipe trod_update_sources "Update recipe sources"
+@about Download the latest recipes from the git repositories in trod's settings.
+
+@call update_sources()
+
+trod check

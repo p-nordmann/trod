@@ -1,0 +1,27 @@
+@recipe quiet_checks "Look at the shell quietly"
+@about Test recipe: quiet reads and queries.
+
+@let got = shell.get("PROBE_VALUE")
+@let missing = shell.get("PROBE_MISSING")
+@let failed = shell.query("echo partial; exit 3")
+@let moved = shell.query("cd /")
+@let done = input("got=[%s] missing=%s status=%d out=[%s]" % (got, missing, failed.status, failed.stdout.strip()))
+
+
+@recipe long_check "Check at length"
+@about Test recipe: a quiet check that takes a while.
+
+@let ready = input("Ready?")
+@let slow = shell.query("sleep 3")
+@let done = input("Checked")
+
+echo "after the check"
+
+
+@recipe interrupted_checks "Check three times"
+@about Test recipe: quiet checks that take long enough to interrupt.
+
+@let first = shell.query("true")
+@let second = shell.query('touch "$TEST_ROOT/second"; sleep 4')
+@let third = shell.query('touch "$TEST_ROOT/third"; echo partial; sleep 4; echo complete')
+@let done = input("first=%d second=%d third=%d" % (first.status, second.status, third.status))

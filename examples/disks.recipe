@@ -1,0 +1,22 @@
+@recipe write_image "Write a disk image to an SD card or USB key"
+@about Pick the image and the card from what the computer sees, make sure it is removable, then write.
+
+find ~/Downloads -maxdepth 1 -name '*.img*' -exec ls -lh {} +
+@ask image "Which image do we write?" expect=path
+
+# Plug in the SD card or USB key now, if it is not in yet.
+
+lsblk -d -o NAME,SIZE,TRAN,RM,MODEL
+@ask disk "Which disk is the SD card or USB key? Everything on it will be erased." expect=word
+
+@call check_removable(disk)
+@call unmount_partitions(disk)
+
+# This example only prints the command that would erase the disk. Replace the echo lines with the commands they print to write it for real.
+@if image.endswith(".xz")
+echo "Would run: xz -dc $image | sudo dd of=/dev/$disk bs=4M status=progress conv=fsync"
+@else
+echo "Would run: sudo dd if=$image of=/dev/$disk bs=4M status=progress conv=fsync"
+@end
+
+sync

@@ -1,0 +1,16 @@
+name: Tests
+
+on: [push, pull_request]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Install the shells and tmux
+        run: sudo apt-get update && sudo apt-get install -y tmux zsh fish
+      - run: go vet ./...
+      - run: go test ./...

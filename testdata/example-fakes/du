@@ -1,0 +1,8 @@
+#!/bin/sh
+case "$*" in
+*/var/log)
+  printf '18M\t/var/log/nginx\n1.6G\t/var/log/journal\n29G\t/var/log/app\n31G\t/var/log\n' ;;
+*/var)
+  printf '1.1G\t/var/cache\n4.9G\t/var/lib\n12K\t/var/tmp\n31G\t/var/log\n37G\t/var\n' ;;
+*) printf '0\t.\n' ;;
+esac

@@ -1,0 +1,69 @@
+@recipe branching "Branch on an answer"
+@about Test recipe: branches, loops and a call to another recipe.
+
+@let color = input("Pick a color", pick_from="red green blue", expect="word")
+@if color == "red"
+echo "chose red"
+@elif color == "green"
+echo "chose green"
+@else
+echo "chose something else"
+@end
+@for n in [1, 2]
+echo "loop $n of $color"
+@end
+@call say_done()
+@let shout = loud(color)
+@let sure = input("Shouted " + shout)
+
+@recipe failing "Carry on after a failure"
+@about Test recipe: a step that fails.
+
+false
+@let after = input("Carried on?")
+
+@recipe broken_at_runtime "Stop with an error"
+@about Test recipe: a Starlark error.
+
+@call fail("something is off")
+
+@recipe fish_only "Only for fish"
+@about Test recipe: limited to one shell.
+@shell fish
+
+echo "fish only"
+
+@recipe say_done "Say done"
+@about Test recipe: called by another recipe.
+
+echo "done from another recipe"
+
+
+@recipe replay_path "Take another path when going back"
+@about Test recipe: its path depends on the settings, which going back does not replay.
+
+echo first
+
+@if recipe_sources()
+echo with sources
+@else
+echo without sources
+@end
+
+echo last
+
+echo end
+
+@recipe retry_step "Run a failing step again"
+@about Test recipe: a step to run again after it fails.
+
+echo before
+
+false
+
+@recipe nested_trod "Call trod in a step"
+@about Test recipe: a step that opens trod.
+
+trod say done
+
+@let after = input("Called?")

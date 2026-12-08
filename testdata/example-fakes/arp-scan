@@ -1,0 +1,12 @@
+#!/bin/sh
+cat <<'END'
+Interface: enx00e04c68a1b2, type: EN10MB, MAC: 00:e0:4c:68:a1:b2, IPv4: 192.168.1.250
+Starting arp-scan 1.10.0 with 256 hosts (https://github.com/royhills/arp-scan)
+192.168.1.1	9c:53:22:4e:10:01	Northwind Networks Ltd
+192.168.1.23	a4:cf:12:8b:07:3e	Espressif Inc.
+192.168.1.64	4c:bd:8f:12:34:56	Helios Power Electronics GmbH
+192.168.1.108	28:57:be:6d:a2:19	Contoso Security Cameras Co.
+
+4 packets received by filter, 0 packets dropped by kernel
+Ending arp-scan 1.10.0: 256 hosts scanned in 1.914 seconds (133.75 hosts/sec). 4 responded
+END

@@ -1,0 +1,18 @@
+#!/bin/sh
+case "$*" in
+*Downloads*)
+  cat <<END
+-rw-rw-r-- 1 me me 4.1G Nov 18 21:40 $HOME/Downloads/kria-ubuntu-22.04-k26-server.img
+-rw-rw-r-- 1 me me 1.3G Nov 20 09:14 $HOME/Downloads/raspios-bookworm-arm64-lite.img.xz
+-rw-rw-r-- 1 me me 2.6G Oct  2 17:03 $HOME/Downloads/ubuntu-24.04-preinstalled-server-arm64+raspi.img.xz
+END
+  ;;
+*/var/log/app*-size*)
+  cat <<'END'
+-rw-r----- 1 app adm 8.9G Dec  8 09:41 /var/log/app/app.log
+-rw-r----- 1 app adm  18G Dec  7 23:59 /var/log/app/app.log.1
+-rw-r----- 1 app adm 2.1G Dec  8 09:41 /var/log/app/app-debug.log
+END
+  ;;
+*) echo "find (fake): unexpected arguments: $*" >&2; exit 1 ;;
+esac

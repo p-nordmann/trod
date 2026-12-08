@@ -1,0 +1,35 @@
+@recipe interrupt_posix "Interrupt steps of several commands"
+@about Test recipe: steps where ctrl-c lands in a condition, a loop and a function.
+@shell bash zsh
+
+if sleep 30; then echo "slept"; fi
+echo "after the condition"
+
+while :; do sleep 1; done
+echo "after the loop"
+
+nap() { sleep 30; echo "after the nap"; }
+nap
+echo "after the function"
+
+sleep 300 &
+
+@let done = input("Interrupted?")
+
+@recipe interrupt_fish "Interrupt steps of several commands in fish"
+@about Test recipe: the same steps, written for fish.
+@shell fish
+
+if sleep 30; echo "slept"; end
+echo "after the condition"
+
+while true; sleep 1; end
+echo "after the loop"
+
+function nap; sleep 30; echo "after the nap"; end
+nap
+echo "after the function"
+
+sleep 300 &
+
+@let done = input("Interrupted?")

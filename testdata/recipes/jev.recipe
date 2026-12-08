@@ -1,0 +1,11 @@
+@recipe jev_switch "Keep an output from Jev"
+@about Test recipe: Jev reads only some outputs.
+@jev off
+
+printf 'secret-1\nsecret-2\n'
+@ask first "Which secret?"
+
+@jev on
+
+printf 'public-1\npublic-2\n'
+@ask second "Which public value?"

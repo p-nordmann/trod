@@ -1,0 +1,14 @@
+#!/bin/sh
+var="/dev/nvme0n1p3   60G   58G  2.1G  97% /var"
+echo "Filesystem      Size  Used Avail Use% Mounted on"
+case "$*" in
+*/var*) echo "$var" ;;
+*) cat <<END
+tmpfs           3.2G  2.3M  3.2G   1% /run
+/dev/nvme0n1p2  100G   41G   54G  43% /
+$var
+/dev/nvme0n1p4  300G  187G   98G  66% /home
+/dev/nvme0n1p1  511M  6.1M  505M   2% /boot/efi
+END
+;;
+esac

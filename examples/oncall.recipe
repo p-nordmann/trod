@@ -1,0 +1,41 @@
+@recipe disk_full "Free space on a disk that is almost full"
+@about Find what fills the disk, folder by folder, down to a file that can go.
+
+df -h
+@ask mount "Which mount point is almost full?" expect=path
+
+sudo du -xh --max-depth=1 "$mount" | sort -h | tail -15
+@ask folder "Which folder inside it takes the most space?" expect=path
+
+sudo du -xh --max-depth=1 "$folder" | sort -h | tail -15
+@ask culprit "Which folder inside it takes the most space?" expect=path
+
+sudo find "$culprit" -xdev -type f -size +500M -exec ls -lh {} +
+@ask file "Which file can go? Old, rotated files are the safest." expect=path
+
+# This example only prints the command that would delete the file. Replace the echo line with the command it prints to delete it for real.
+echo "Would run: sudo rm -i $file"
+
+df -h "$mount"
+
+
+@recipe crashing_pod "Deal with a crash-looping pod"
+@about From the alert to a fresh pod: the right cluster, the right pod, its last logs, then a restart.
+
+@let alert = input("Paste the alert.", expect = "text")
+@let contexts = sh("kubectl config get-contexts")
+@let context = input("Which cluster is this alert about? " + alert, pick_from = contexts, expect = "word")
+
+kubectl --context "$context" get pods --all-namespaces
+@ask pod "Which pod is crash-looping?" expect=word
+
+@let namespace = pod_namespace(context, pod)
+
+kubectl --context "$context" -n "$namespace" logs "$pod" --previous --tail=20
+
+kubectl --context "$context" -n "$namespace" describe pod "$pod" | tail -8
+
+# Deleting the pod makes Kubernetes start a fresh one. This example only prints the command: replace the echo line with the command it prints to delete the pod for real.
+echo "Would run: kubectl --context $context -n $namespace delete pod $pod"
+
+kubectl --context "$context" -n "$namespace" get pods

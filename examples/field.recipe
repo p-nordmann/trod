@@ -1,0 +1,24 @@
+@recipe commission_device "Commission a device on site"
+@about Find a factory-fresh device on this computer's Ethernet port, note it in the site report, then log in.
+
+@let site = input("Which site is this? For example: Lyon warehouse", expect = "text")
+@let kind = input("What are you setting up? For example: inverter, camera, router", expect = "text")
+
+# Plug the device into this computer's Ethernet port and power it on.
+
+ip -br link
+@ask port "Which Ethernet port is the device plugged into?" expect=word
+
+# Factory-fresh devices usually answer on 192.168.1.x, so the port would join that network until the end of the recipe. This example only prints the command: replace this echo line and the one at the end with the commands they print to change the network for real.
+echo "Would run: sudo ip addr add 192.168.1.250/24 dev $port"
+
+@let scan = sh('sudo arp-scan --interface "$port" --localnet', vars = {"port": port})
+@let address = input("Which address is the " + kind + "?", pick_from = scan, expect = "ipv4")
+
+ping -c 3 "$address"
+
+@call add_to_site_report(site, kind, address)
+
+@terminal ssh "admin@$address"
+
+echo "Would run: sudo ip addr del 192.168.1.250/24 dev $port"

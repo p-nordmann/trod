@@ -1,0 +1,3 @@
+#!/bin/bash
+echo "ip $*" >> "${FAKE_STATE:?}/calls"
+cat "$FAKE_STATE/neigh" 2>/dev/null

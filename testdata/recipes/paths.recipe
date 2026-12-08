@@ -1,0 +1,7 @@
+@recipe pick_path "Pick a file path"
+@about Test recipe: a quoted path with spaces.
+
+echo 'saved to "/tmp/My Files/a b.txt" and /var/log/syslog'
+@ask file "Which file?" expect=path
+
+echo "picked [$file]"

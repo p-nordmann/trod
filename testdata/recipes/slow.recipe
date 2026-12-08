@@ -1,0 +1,7 @@
+@recipe slow_step "Wait for a slow command"
+@about Test recipe: a step that takes long enough to interrupt.
+
+sleep 30 && echo "slept"
+echo "after the sleep"
+
+@let done = input("Did the wait finish?")

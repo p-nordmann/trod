@@ -1,0 +1,18 @@
+#!/bin/sh
+case "$*" in
+"-d -o NAME,SIZE,TRAN,RM,MODEL")
+  cat <<'END'
+NAME      SIZE TRAN   RM MODEL
+nvme0n1 476.9G nvme    0 Samsung SSD 980 PRO 500GB
+sda       1.8T sata    0 WDC WD20EZBX-00AYRA0
+sdb      29.7G usb     1 SanDisk Ultra Fit
+END
+  ;;
+*-dnP*/dev/nvme0n1*) echo 'RM="0" TRAN="nvme" SIZE="476.9G" MODEL="Samsung SSD 980 PRO 500GB"' ;;
+*-dnP*/dev/sda*) echo 'RM="0" TRAN="sata" SIZE="1.8T" MODEL="WDC WD20EZBX-00AYRA0"' ;;
+*-dnP*/dev/sdb*) echo 'RM="1" TRAN="usb" SIZE="29.7G" MODEL="SanDisk Ultra Fit"' ;;
+*-nlo*/dev/nvme0n1*) printf 'nvme0n1\nnvme0n1p1 /boot/efi\nnvme0n1p2 /\n' ;;
+*-nlo*/dev/sda*) printf 'sda\nsda1 /mnt/photos\n' ;;
+*-nlo*/dev/sdb*) printf 'sdb\nsdb1 /media/me/bootfs\nsdb2 /media/me/rootfs\n' ;;
+*) echo "lsblk: $*: not a block device" >&2; exit 32 ;;
+esac

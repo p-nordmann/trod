@@ -1,0 +1,7 @@
+@recipe long_output "Pick from a long list"
+@about Test recipe: more output than fits on the screen.
+
+seq 1 200 | sed 's/^/item-/'
+@ask item "Which item?" expect=word
+
+@let done = input("Picked " + item)

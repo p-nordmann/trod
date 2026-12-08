@@ -1,0 +1,23 @@
+@recipe connect_kria "Connect to a Kria board"
+@about Share this computer's Ethernet with the board, find its address and open SSH.
+
+# Plug the board into a free Ethernet port of this computer and power it on.
+
+nmcli device status
+@ask iface "Which Ethernet port connects to the Kria? It is plugged in but not connected yet." expect=word
+
+@call ensure_shared_connection(iface)
+
+ip neigh show dev "$iface"
+@ask address "Which address belongs to the board?" expect=ipv4
+
+@terminal ssh "root@$address"
+
+
+@recipe kria_serial "Open the Kria serial console"
+@about Attach to the board's USB UART at 115200 baud.
+
+ls -l /dev/serial/by-id/
+@ask port "Which serial device is the Kria console?" expect=word
+
+@terminal picocom -b 115200 "/dev/serial/by-id/$port"

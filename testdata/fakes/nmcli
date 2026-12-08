@@ -1,0 +1,33 @@
+#!/bin/bash
+state=${FAKE_STATE:?}
+echo "nmcli $*" >> "$state/calls"
+if [[ $* == "device status" ]]; then
+  cat <<'TABLE'
+DEVICE           TYPE      STATE         CONNECTION
+wlp2s0           wifi      connected     Home
+enp1s0           ethernet  connected     Wired connection 1
+enx00e04c680001  ethernet  disconnected  --
+lo               loopback  unmanaged     --
+TABLE
+elif [[ $1 == -g && $2 == GENERAL.CONNECTION ]]; then
+  cat "$state/active-$5" 2>/dev/null
+elif [[ $* == "-t -f NAME,TYPE connection show" ]]; then
+  echo "Home:802-11-wireless"
+  echo "Wired connection 1:802-3-ethernet"
+  for f in "$state"/profile-*; do [[ -e $f ]] && echo "${f##*/profile-}:802-3-ethernet"; done
+elif [[ $1 == -g && $2 == ipv4.method,connection.interface-name ]]; then
+  if [[ -e $state/profile-$5 ]]; then cat "$state/profile-$5"; else printf 'auto\n\n'; fi
+elif [[ $1 == connection && $2 == add ]]; then
+  shift 2
+  while (($#)); do
+    case $1 in ifname) iface=$2 ;; con-name) name=$2 ;; esac
+    shift
+  done
+  printf 'shared\n%s\n' "$iface" > "$state/profile-$name"
+  echo "Connection '$name' successfully added."
+elif [[ $1 == connection && $2 == up ]]; then
+  name=$3
+  iface=$(sed -n 2p "$state/profile-$name")
+  echo "$name" > "$state/active-$iface"
+  echo "Connection successfully activated."
+fi

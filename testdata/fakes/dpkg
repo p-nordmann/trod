@@ -1,0 +1,3 @@
+#!/bin/bash
+echo "dpkg $*" >> "${FAKE_STATE:?}/calls"
+[[ $1 == -s && -e $FAKE_STATE/package-$2 ]]

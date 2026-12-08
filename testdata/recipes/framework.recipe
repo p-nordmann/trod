@@ -1,0 +1,7 @@
+@recipe framework_setup "Set up a Framework laptop"
+@about Pick the model, install firmware and power tools, reboot, then enroll a fingerprint.
+
+@let model = phase("model", ask_model)
+@call phase("packages", lambda: install_packages(model))
+@call phase("reboot", reboot_once)
+@call phase("fingerprint", enroll_fingerprint)
