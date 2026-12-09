@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>trod: runbooks that run in your own shell</title>
+<meta name="description" content="Press ctrl-g at the prompt. A tray opens over the top of your terminal. Pick a recipe, and trod runs each command in your own shell.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%2318281d'/%3E%3Cpath d='M8 3l5 5-5 5-5-5z' fill='%23f7f4e6'/%3E%3C/svg%3E">
+<style>
+@font-face {
+  font-family: Inter;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("fonts/InterVariable.woff2") format("woff2");
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  font-weight: 400;
+  font-display: swap;
+  src: url("fonts/JetBrainsMono-Regular.woff2") format("woff2");
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  font-weight: 700;
+  font-display: swap;
+  src: url("fonts/JetBrainsMono-Bold.woff2") format("woff2");
+}
+
+:root {
+  --turf: #18281d;
+  --shade: #0f1b13;
+  --chalk: #edeadb;
+  --bright-chalk: #f7f4e6;
+  --grass: #a8dc8e;
+  --faded: #a9b8a2;
+  --sans: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+* { box-sizing: border-box; }
+
+html { background: var(--turf); }
+
+body {
+  max-width: 1048px;
+  margin: 0 auto;
+  padding: 0 24px;
+  color: var(--chalk);
+  font: 17px/1.6 var(--sans);
+  font-variant-ligatures: none;
+}
+
+body, main { display: flex; flex-direction: column; gap: 88px; }
+
+a { color: var(--grass); font-weight: 700; }
+a:hover { color: #fff; }
+p { margin: 0; }
+strong, p code { color: #fff; }
+code, pre, kbd { font-family: var(--mono); }
+p code { font-size: 15px; }
+
+header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  padding-top: 64px;
+  text-align: center;
+}
+
+h1 {
+  margin: 0;
+  font-size: clamp(56px, 14vw, 84px);
+  line-height: 1;
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  color: var(--bright-chalk);
+}
+
+.tagline { font-size: 26px; line-height: 1.25; font-weight: 800; color: #fff; }
+.meaning { max-width: 620px; background: var(--shade); border-radius: 8px; padding: 14px 24px; }
+
+nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 32px; }
+nav a { padding: 10px 0; }
+
+section { display: flex; flex-direction: column; gap: 28px; }
+
+h2 {
+  margin: 0;
+  text-align: center;
+  font-size: clamp(34px, 8vw, 48px);
+  line-height: 1.1;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--bright-chalk);
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 24px 48px;
+}
+
+.command {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: var(--shade);
+  color: #fff;
+  border-radius: 8px;
+  padding: 10px 10px 10px 22px;
+  font-size: 16px;
+}
+.command code { overflow-wrap: anywhere; }
+.command code::before { content: "$ "; color: var(--faded); }
+.command button {
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid #587060;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--chalk);
+  font: 14px var(--mono);
+  cursor: pointer;
+}
+.command button:hover { border-color: var(--chalk); }
+
+.terminal {
+  background: #1c1c1c;
+  color: #e4e4e4;
+  border-radius: 10px;
+  overflow-x: auto;
+  font: 14px/1.6 var(--mono);
+}
+.terminal.wide > div { min-width: 620px; }
+.tray-title { display: flex; justify-content: space-between; background: #4e4e4e; padding: 3px 14px; }
+.tray { display: flex; flex-direction: column; gap: 14px; background: #3a3a3a; padding: 16px 28px 14px; }
+.output {
+  display: grid;
+  grid-template-columns: 90px 80px 64px 40px auto;
+  column-gap: 8px;
+  border-left: 1px solid #8a8a8a;
+  padding-left: 14px;
+}
+.keys { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+.backdrop { padding: 14px 28px 18px; color: #8a8a8a; }
+.source { padding-left: 18px; }
+.dim, .keys { color: #b2b2b2; }
+.blue { color: #87d7ff; }
+.green { color: #87d787; }
+mark { background: #87d7ff; color: #1c1c1c; font-weight: 700; padding: 0 4px; }
+kbd { background: #d0d0d0; color: #3a3a3a; font-size: inherit; font-weight: 700; padding: 0 6px; }
+
+.recipe { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 24px 48px; }
+.recipe > div { flex: 1 1 280px; display: flex; flex-direction: column; gap: 16px; }
+.recipe > pre {
+  flex: 2 1 420px;
+  min-width: 0;
+  margin: 0;
+  background: var(--shade);
+  color: #fff;
+  border-radius: 8px;
+  padding: 20px 24px;
+  font-size: 14px;
+  line-height: 1.65;
+  overflow-x: auto;
+}
+.recipe b { color: var(--grass); }
+
+dialog {
+  inset: 0 0 auto 0;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-bottom: 10px solid #2b2b2b;
+  background: #3a3a3a;
+  color: #e4e4e4;
+  font: 15px/1.6 var(--mono);
+}
+dialog:focus { outline: none; }
+dialog::backdrop { background: rgb(15 27 19 / 0.75); }
+dialog .tray-title, dialog .tray { padding-inline: max(24px, 50% - 500px); }
+dialog pre { margin: 0; color: #fff; }
+dialog button {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 28px 0 48px;
+  border-top: 1px solid #314a38;
+  font-size: 15px;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>◆ trod</h1>
+  <p class="tagline">Runbooks that run in your own shell.</p>
+  <p class="meaning">A <em>trod</em> is a footpath worn by the people who walked it before you.</p>
+  <nav>
+    <a href="#install">Install</a>
+    <a href="#recipes">Recipes</a>
+    <a href="#jev">Jev</a>
+    <a href="https://github.com/p-nordmann/trod">GitHub</a>
+  </nav>
+</header>
+
+<main>
+
+<section id="install">
+  <h2>Install trod</h2>
+  <div class="command">
+    <code>curl -fsSL https://trod.sh/install | sh</code>
+    <button type="button">Copy</button>
+  </div>
+  <div class="columns">
+    <p>Paste that in a terminal. It installs trod to <code>~/.local/bin</code> and sets up your shell. Then open a new terminal and press <strong>ctrl-g</strong>. Start with the <strong>Configure trod</strong> recipe: it opens trod's settings in your editor, with each one explained.</p>
+    <p>For Linux (x86-64 or ARM) and Macs with an Apple chip, in bash, zsh or fish. Running it again upgrades trod and the recipes you have not edited.</p>
+  </div>
+</section>
+
+<section>
+  <h2>What does trod do?</h2>
+  <div class="columns">
+    <p>Press <strong>ctrl-g</strong> at the prompt. A tray opens over the top of your terminal. Pick a recipe. trod shows each command, then <strong>runs it in your shell</strong> when you press enter, so cd and export stick.</p>
+    <p>When the value you need is in a command's output, you <strong>point at it</strong> instead of copying and pasting. Close the tray and your terminal is exactly as it was. Leave at any question and come back later, even from another terminal.</p>
+  </div>
+  <div class="terminal wide" role="img" tabindex="0" aria-label="The trod tray over a terminal, asking which disk is the SD card, with sdb picked from the output of lsblk">
+    <div class="tray-title"><b>◆ trod&nbsp;&nbsp;Write a disk image to an SD card</b><span>disks</span></div>
+    <div class="tray">
+      <div><span class="green">✓</span> <span class="dim">ls -lh ~/Downloads/*.img</span></div>
+      <div>
+        <div><b>? Which disk is the SD card?</b></div>
+        <div class="dim source">from&nbsp;&nbsp;lsblk -d -o NAME,SIZE,TRAN,RM,MODEL</div>
+      </div>
+      <div class="output">
+        <span>NAME</span><span>SIZE</span><span>TRAN</span><span>RM</span><span>MODEL</span>
+        <span>nvme0n1</span><span>476.9G</span><span>nvme</span><span>0</span><span>NVMe SSD 512GB</span>
+        <span>sda</span><span>1.8T</span><span>sata</span><span>0</span><span>HDD 2TB</span>
+        <span><mark>sdb</mark></span><span>29.7G</span><span>usb</span><span>1</span><span>SD Card Reader</span>
+      </div>
+      <div><b class="blue">Answer</b>&nbsp;&nbsp;<mark>sdb</mark></div>
+      <div class="keys">
+        <span><kbd>←→↑↓</kbd> pick a value</span>
+        <span><kbd>enter</kbd> accept</span>
+        <span><kbd>ctrl-r</kbd> run the command again</span>
+      </div>
+    </div>
+    <div class="backdrop">
+      <div>~/shop $ git pull</div>
+      <div>Already up to date.</div>
+      <div>~/shop $</div>
+    </div>
+  </div>
+</section>
+
+<section id="recipes">
+  <h2>Recipes are shell</h2>
+  <div class="recipe">
+    <div>
+      <p>You write commands as you would type them, plus a few <strong>@ lines</strong> for questions and notes. Most recipes need nothing else.</p>
+      <p>trod comes with recipes for itself, such as <strong>Write a new recipe</strong> and <strong>Import recipes</strong>.</p>
+      <p><a href="https://github.com/p-nordmann/trod#writing-a-recipe">Read how to write a recipe</a></p>
+    </div>
+<pre><b>@recipe</b> write_image "Write a disk image to an SD card"
+<b>@about</b> Pick the image and the card, then write.
+
+ls -lh ~/Downloads/*.img
+<b>@ask</b> image "Which image do we write?" expect=path
+
+# Plug in the SD card now, if it is not in yet.
+
+lsblk -d -o NAME,SIZE,TRAN,RM,MODEL
+<b>@ask</b> disk "Which disk is the SD card?" expect=word
+
+sudo dd if="$image" of="/dev/$disk" bs=4M status=progress
+sync</pre>
+  </div>
+</section>
+
+<section id="jev">
+  <h2>Jev can point for you</h2>
+  <div class="columns">
+    <p>Jev is a decision model from <a href="https://typesafe.ai">TypeSafe</a>. It can read a question and automatically select the answer for you. It is super fast, super accurate and super cheap.</p>
+    <p>Jev is <strong>off unless you turn it on</strong>. To turn it on, run <strong>Configure trod</strong>: you switch Jev on and add your TypeSafe key in the settings. When it is on, the question and that output are sent to TypeSafe. Recipes keep secret outputs from it with <code>@jev off</code>.</p>
+  </div>
+  <div class="terminal wide" role="img" tabindex="0" aria-label="The trod tray asking which disk is the SD card, over the output of lsblk. Jev suggests sdb, the removable USB one, and is 98% sure">
+    <div class="tray">
+      <div>
+        <div><b>? Which disk is the SD card?</b></div>
+        <div class="dim source">from&nbsp;&nbsp;lsblk -d -o NAME,SIZE,TRAN,RM,MODEL</div>
+      </div>
+      <div class="output">
+        <span>NAME</span><span>SIZE</span><span>TRAN</span><span>RM</span><span>MODEL</span>
+        <span>nvme0n1</span><span>476.9G</span><span>nvme</span><span>0</span><span>NVMe SSD 512GB</span>
+        <span>sda</span><span>1.8T</span><span>sata</span><span>0</span><span>HDD 2TB</span>
+        <span><mark>sdb</mark></span><span>29.7G</span><span>usb</span><span>1</span><span>SD Card Reader</span>
+      </div>
+      <div><b class="blue">✦ Jev suggests </b><b>sdb</b><span class="blue">&nbsp;&nbsp;98% sure</span></div>
+      <div><b class="blue">Answer</b>&nbsp;&nbsp;<mark>sdb</mark></div>
+      <div class="keys"><span><kbd>enter</kbd> accept</span></div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <span>trod is free software under the MIT licence.</span>
+  <a href="https://github.com/p-nordmann/trod/releases">Releases</a>
+</footer>
+
+<dialog aria-labelledby="autopilot-title" tabindex="-1">
+  <div class="tray-title"><b id="autopilot-title">◆ trod&nbsp;&nbsp;Autopilot</b><span>you found it</span></div>
+  <div class="tray">
+    <p>You can activate <strong><span class="blue">✦</span> autopilot</strong> for the recipes you choose in the settings.</p>
+<pre>[jev]
+autopilot = ["write_image"]</pre>
+    <p>In those recipes, a question takes Jev's answer by itself when Jev is sure of it.</p>
+    <form method="dialog" class="keys"><button><kbd>esc</kbd> close</button></form>
+  </div>
+</dialog>
+
+<script>
+const copyButton = document.querySelector(".command button");
+copyButton.addEventListener("click", async () => {
+  await navigator.clipboard.writeText(document.querySelector(".command code").textContent);
+  copyButton.textContent = "Copied";
+  setTimeout(() => { copyButton.textContent = "Copy"; }, 2000);
+});
+
+const autopilot = document.querySelector("dialog");
+document.addEventListener("keydown", (event) => {
+  if (!event.ctrlKey || event.key.toLowerCase() !== "g") return;
+  event.preventDefault();
+  if (autopilot.open) {
+    autopilot.close();
+    return;
+  }
+  autopilot.showModal();
+  autopilot.focus();
+});
+</script>
+</body>
+</html>

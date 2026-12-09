@@ -234,6 +234,16 @@ GitHub Actions runs the tests, then publishes the release with the files `build-
 makes. `https://trod.sh/install` must lead to the latest `trod.sh`:
 `https://github.com/p-nordmann/trod/releases/latest/download/trod.sh`.
 
+## Website
+
+The page at [trod.sh](https://trod.sh) is `site/public/index.html`, hosted on Cloudflare.
+`site/public/_redirects` sends `https://trod.sh/install` to the latest `trod.sh`. To publish
+the page, with Node installed:
+
+```bash
+cd site && npx wrangler deploy
+```
+
 ## License
 
 MIT, see [LICENSE](LICENSE).
